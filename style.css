@@ -154,8 +154,10 @@ header .wrap {
   text-decoration: none;
 }
 
-.btn:hover {
-  background: #efe8f6;
+@media(hover:hover) {
+  .btn:hover {
+    background: #efe8f6;
+  }
 }
 
 .btn.main {
@@ -163,8 +165,10 @@ header .wrap {
   color: #fff;
 }
 
-.btn.main:hover {
-  background: #472069;
+@media(hover:hover) {
+  .btn.main:hover {
+    background: #472069;
+  }
 }
 
 /* Sensor-to-dashboard path */
@@ -392,8 +396,10 @@ header .wrap {
   cursor: pointer;
 }
 
-.pick button:hover {
-  border-color: var(--purple);
+@media(hover:hover) {
+  .pick button:hover {
+    border-color: var(--purple);
+  }
 }
 
 .pick [aria-pressed=true] {
@@ -416,8 +422,10 @@ header .wrap {
   padding: 12px;
 }
 
-.panel .btn:not(.main):hover {
-  background: var(--bg);
+@media(hover:hover) {
+  .panel .btn:not(.main):hover {
+    background: var(--bg);
+  }
 }
 
 .log {
@@ -555,6 +563,26 @@ footer p {
   display: none !important;
 }
 
+/* Small press and open effects */
+.btn,.pick button {
+  transition: transform .15s ease-out,background .15s;
+}
+
+.btn:active,.pick button:active {
+  transform: scale(.96);
+}
+
+dialog[open] {
+  animation: open .2s ease-out;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(.96);
+  }
+}
+
 /* Smaller screens */
 @media(max-width:1080px) {
   .split {
@@ -659,6 +687,7 @@ footer p {
   }
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 

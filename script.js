@@ -11,8 +11,11 @@ const dot = document.createElement('i');
 dot.className = 'dot';
 $('.hops ol').append(dot);
 
+let sending = false;
+
 async function sendReading() {
-  send.disabled = true;
+  if (sending) return;
+  sending = true;
   shot.classList.remove('on');
   hops.forEach((hop) => hop.classList.remove('on'));
   for (let i = 0; i < hops.length; i++) {
@@ -30,7 +33,7 @@ async function sendReading() {
   shot.classList.add('on');
   await wait(900);
   shot.classList.remove('on');
-  send.disabled = false;
+  sending = false;
 }
 send.hidden = false;
 send.addEventListener('click', sendReading);
