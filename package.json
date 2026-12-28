@@ -1,0 +1,1 @@
+{"name":"helmizan-portfolio","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@fontsource-variable/instrument-sans":"^5.0.0","@fontsource/ibm-plex-mono":"^5.0.0","sharp":"^0.34.0"}}
