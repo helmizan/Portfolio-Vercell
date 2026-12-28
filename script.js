@@ -1,0 +1,174 @@
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+/* ---------- Header: a reading travels from the sensor to the dashboard ---------- */
+const hops = $$('.hops li');
+const shot = $('.arrive');
+const send = $('#send');
+const dot = document.createElement('i');
+dot.className = 'dot';
+$('.hops ol').append(dot);
+
+async function sendReading() {
+  send.disabled = true;
+  shot.classList.remove('on');
+  hops.forEach((hop) => hop.classList.remove('on'));
+  for (let i = 0; i < hops.length; i++) {
+    hops[i].classList.add('on');
+    if (still.matches) continue;
+    await wait(300);
+    if (i < hops.length - 1) {
+      const y = (hop) => `translateY(${hop.offsetTop}px)`;
+      await dot.animate(
+        [{ transform: y(hops[i]), opacity: 1 }, { transform: y(hops[i + 1]), opacity: 1 }],
+        { duration: 450, easing: 'ease-in-out' },
+      ).finished;
+    }
+  }
+  shot.classList.add('on');
+  await wait(900);
+  shot.classList.remove('on');
+  send.disabled = false;
+}
+send.hidden = false;
+send.addEventListener('click', sendReading);
+if (!still.matches) setTimeout(sendReading, 700);
+
+/* ---------- Lab topology: follow a packet through the switches and router ---------- */
+const packet = $('.packet');
+const log = $('.log');
+const NAMES = { router: 'The router', dist: 'The distribution switch', sw10: 'SW10', sw20: 'SW20' };
+const switchOf = (pc) => (pc === 'pc1' || pc === 'pc2' ? 'sw10' : 'sw20');
+const vlanOf = (pc) => switchOf(pc).replace('sw', 'VLAN ');
+const node = (id) => $(`[data-node="${id}"]`);
+let from = 'pc1';
+let to = 'pc3';
+let run = 0; // goes up with every new run, so an older one knows to stop
+
+function drawPicks() {
+  $$('[data-from]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.from === from));
+  $$('[data-to]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.to === to);
+    b.disabled = b.dataset.to === from;
+  });
+}
+
+function clearTrace() {
+  run++;
+  $$('.trace .on').forEach((el) => el.classList.remove('on'));
+  packet.getAnimations().forEach((a) => a.cancel());
+  log.replaceChildren();
+  return run;
+}
+
+function say(text) {
+  const li = document.createElement('li');
+  li.textContent = text;
+  log.append(li);
+}
+
+// Moves the packet along one cable, in either direction.
+async function travel(a, b) {
+  const forward = $(`[data-link="${a}-${b}"]`);
+  const cable = forward || $(`[data-link="${b}-${a}"]`);
+  cable.classList.add('on');
+  if (still.matches) return;
+  const length = cable.getTotalLength();
+  const points = [0, length].map((at) => cable.getPointAtLength(at));
+  if (!forward) points.reverse();
+  await packet.animate(
+    points.map((p) => ({ cx: `${p.x}px`, cy: `${p.y}px` })),
+    { duration: 600, easing: 'ease-in-out', fill: 'forwards' },
+  ).finished.catch(() => {});
+}
+
+async function tracePacket() {
+  const id = clearTrace();
+  const [a, b] = [switchOf(from), switchOf(to)];
+  const [A, B] = [from.toUpperCase(), to.toUpperCase()];
+  const steps = a === b
+    ? [[a, `${A} sends to ${a.toUpperCase()}.`],
+      [to, `${a.toUpperCase()} passes it straight to ${B}. Both are in ${vlanOf(from)}, so it never reaches the router.`]]
+    : [[a, `${A} is in ${vlanOf(from)} and ${B} is in ${vlanOf(to)}, so the packet has to go through the router.`],
+      ['dist', `${a.toUpperCase()} passes it up to the distribution switch.`],
+      ['router', `The router moves it from ${vlanOf(from)} to ${vlanOf(to)}.`],
+      ['dist', `It goes back down through the distribution switch to ${b.toUpperCase()}.`],
+      [b, ''],
+      [to, `${b.toUpperCase()} delivers it to ${B}.`]];
+  let at = from;
+  node(from).classList.add('on');
+  for (const [next, text] of steps) {
+    if (text) say(text);
+    await travel(at, next);
+    if (id !== run) return;
+    node(next).classList.add('on');
+    at = next;
+    if (!still.matches) await wait(250);
+    if (id !== run) return;
+  }
+}
+
+async function configCheck() {
+  const id = clearTrace();
+  node('prtg').classList.add('on');
+  say('A custom PRTG sensor starts the Python script on the laptop.');
+  for (const path of [['dist'], ['dist', 'router'], ['dist', 'sw10'], ['dist', 'sw20']]) {
+    const device = path.at(-1);
+    let at = 'prtg';
+    for (const next of path) {
+      await travel(at, next);
+      if (id !== run) return;
+      at = next;
+    }
+    node(device).classList.add('on');
+    say(`${NAMES[device]}: log in over SSH and read the configuration.`);
+    if (!still.matches) await wait(250);
+    if (id !== run) return;
+  }
+  say('PRTG shows whether anything has changed.');
+}
+
+$('.panel').hidden = false;
+$$('[data-from]').forEach((b) => b.addEventListener('click', () => {
+  from = b.dataset.from;
+  if (to === from) to = { pc1: 'pc3', pc2: 'pc4', pc3: 'pc1', pc4: 'pc2' }[from];
+  drawPicks();
+  tracePacket();
+}));
+$$('[data-to]').forEach((b) => b.addEventListener('click', () => {
+  to = b.dataset.to;
+  drawPicks();
+  tracePacket();
+}));
+$('#trace').addEventListener('click', tracePacket);
+$('#check').addEventListener('click', configCheck);
+drawPicks();
+
+// Play once when the topology first comes into view.
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  if (run === 0) tracePacket();
+}, { threshold: 0.6 }).observe($('.trace svg'));
+
+/* ---------- Photos open larger when clicked ---------- */
+const viewer = $('#viewer');
+$$('main .photos img, main .duo img, .shot').forEach((img) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'zoom';
+  button.setAttribute('aria-label', `Enlarge photo: ${img.alt}`);
+  img.replaceWith(button);
+  button.append(img);
+  button.addEventListener('click', () => {
+    const large = viewer.querySelector('img');
+    large.src = img.getAttribute('src');
+    large.alt = img.alt;
+    viewer.showModal();
+  });
+});
+viewer.addEventListener('click', (event) => {
+  if (event.target.tagName !== 'IMG') viewer.close();
+});

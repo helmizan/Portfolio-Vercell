@@ -46,11 +46,6 @@ img {
   border-radius: 4px;
 }
 
-svg {
-  max-width: 490px;
-  margin: auto;
-}
-
 a {
   color: var(--purple);
   font-weight: 500;
@@ -149,10 +144,13 @@ header .wrap {
 }
 
 .btn {
+  font: 500 17px/24px "Instrument Sans",system-ui,sans-serif;
+  color: var(--purple);
+  background: none;
+  cursor: pointer;
   border: 1px solid var(--purple);
   border-radius: 6px;
   padding: 12px 24px;
-  line-height: 24px;
   text-decoration: none;
 }
 
@@ -172,35 +170,111 @@ header .wrap {
 /* Sensor-to-dashboard path */
 .path {
   display: grid;
-  grid-template-columns: 270px 206px 1fr;
+  grid-template-columns: 270px 300px 1fr;
   align-items: start;
 }
 
-.path ol {
+.hops {
+  padding-left: 32px;
+}
+
+.hops ol {
+  position: relative;
   list-style: none;
   padding: 0;
-  margin: 24px 0 0 24px;
-  border-left: 2px solid var(--purple);
-  font: 13px/20px "Plex Mono",monospace;
+  margin: 20px 0 28px;
+}
+
+.hops li {
+  position: relative;
+  padding: 0 16px 22px 28px;
+  line-height: 22px;
+}
+
+.hops li:last-of-type {
+  padding-bottom: 0;
+}
+
+/* The line runs from the photo, down through each stop, and into the screenshot */
+.hops li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 2px;
+  height: 100%;
+  background: var(--purple);
+}
+
+.hops li:last-of-type::before {
+  height: 0;
+}
+
+.hops li:first-child::after,.hops li:last-of-type::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: -32px;
+  width: 32px;
+  height: 2px;
+  background: var(--purple);
+}
+
+.hops li:last-of-type::after {
+  left: 122px;
+  width: auto;
+  right: 0;
+}
+
+.hops b {
+  display: block;
+  font: 14px/22px "Plex Mono",monospace;
   color: var(--ink);
 }
 
-.path li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 36px;
-}
-
-.path li:last-child {
-  padding: 0;
-}
-
-.path li::before {
+.hops b::before {
   content: "";
-  width: 16px;
-  height: 2px;
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--purple);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: background .2s;
+}
+
+.hops span {
+  font-size: 15px;
+}
+
+.hops .on b {
+  color: var(--purple);
+}
+
+.hops .on b::before {
   background: var(--purple);
+}
+
+.hops .dot {
+  position: absolute;
+  left: -8px;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 0 6px #5b2a8633;
+  opacity: 0;
+}
+
+.arrive .shot {
+  transition: box-shadow .5s;
+}
+
+.arrive.on .shot {
+  box-shadow: 0 0 0 4px var(--purple);
 }
 
 .sensor {
@@ -228,9 +302,176 @@ header .wrap {
   margin-bottom: 20px;
 }
 
+/* Lab topology you can send packets through */
+.trace {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 40px 64px;
+  align-items: center;
+  margin-top: 40px;
+  padding: 40px;
+  border-radius: 6px;
+  background: #efe8f6;
+}
+
+.links path {
+  fill: none;
+  stroke: #a48cba;
+  stroke-width: 2.5;
+  transition: stroke .2s,stroke-width .2s;
+}
+
+.links .on {
+  stroke: var(--purple);
+  stroke-width: 5;
+}
+
+.node rect {
+  fill: var(--purple);
+  stroke: var(--purple);
+  stroke-width: 2;
+  transition: stroke-width .2s;
+}
+
+.node text {
+  font: 500 17px "Instrument Sans",system-ui,sans-serif;
+  text-anchor: middle;
+  fill: #fff;
+}
+
+.node.dark rect {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.node.pc rect {
+  fill: var(--bg);
+}
+
+.node.pc text {
+  fill: var(--ink);
+}
+
+.node.on rect {
+  stroke-width: 7;
+}
+
+.packet {
+  fill: #ffc93c;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.panel h3 {
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pick span {
+  width: 48px;
+}
+
+.pick button {
+  flex: 1;
+  min-height: 44px;
+  font: 15px "Plex Mono",monospace;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid #a48cba;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pick button:hover {
+  border-color: var(--purple);
+}
+
+.pick [aria-pressed=true] {
+  color: #fff;
+  background: var(--purple);
+  border-color: var(--purple);
+}
+
+.pick button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.panel .btns {
+  margin-top: 20px;
+}
+
+.panel .btn {
+  flex: 1;
+  padding: 12px;
+}
+
+.panel .btn:not(.main):hover {
+  background: var(--bg);
+}
+
+.log {
+  min-height: 250px;
+  margin-top: 20px;
+  padding-left: 24px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+}
+
+.log li {
+  margin-bottom: 6px;
+}
+
+/* Photos, which open larger when clicked */
+.zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+dialog {
+  margin: auto;
+  padding: 16px;
+  border: 0;
+  border-radius: 6px;
+  max-width: 96vw;
+  max-height: 96vh;
+  background: var(--bg);
+}
+
+dialog::backdrop {
+  background: #14171fcc;
+}
+
+dialog img {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(96vh - 100px);
+}
+
+dialog .btn {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 8px 20px;
+}
+
 .photos {
   display: grid;
-  grid-template-columns: 44fr 56fr;
+  grid-template-columns: repeat(3,1fr);
   gap: 24px;
   margin-top: 40px;
 }
@@ -244,13 +485,6 @@ header .wrap {
 
 .photos+.duo {
   margin-top: 24px;
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
 }
 
 /* Courses list */
@@ -317,6 +551,10 @@ footer p {
   text-decoration: underline;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Smaller screens */
 @media(max-width:1080px) {
   .split {
@@ -324,7 +562,12 @@ footer p {
     gap: 20px 40px;
   }
   .path {
-    grid-template-columns: 220px 190px 1fr;
+    grid-template-columns: 200px 290px 1fr;
+  }
+  .trace {
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    padding: 28px;
   }
 }
 
@@ -359,11 +602,17 @@ footer p {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .path ol {
-    margin: 0 0 0 8px;
+  .hops {
+    padding-left: 8px;
   }
-  .path li {
+  .hops ol {
+    margin: 0 0 20px;
+  }
+  .hops li {
     padding-bottom: 16px;
+  }
+  .hops li:first-child::after,.hops li:last-of-type::after {
+    display: none;
   }
   .sensor {
     aspect-ratio: 4/3;
@@ -371,12 +620,23 @@ footer p {
   .split {
     grid-template-columns: 1fr;
   }
-  .photos,.duo {
+  .duo,.trace {
     grid-template-columns: 1fr;
     margin-top: 28px;
   }
-  .pair {
+  .trace {
+    padding: 20px 16px;
+  }
+  .panel .btn {
+    padding: 12px 4px;
+    font-size: 16px;
+  }
+  .photos {
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
+  }
+  .photos>:first-child {
+    grid-column: 1/-1;
   }
   dl div {
     gap: 16px;
@@ -397,10 +657,13 @@ footer p {
   html {
     scroll-behavior: auto;
   }
+  * {
+    transition: none !important;
+  }
 }
 
 @media print {
-  .btns,nav {
+  .btns,nav,.panel,#send {
     display: none;
   }
 }
