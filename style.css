@@ -360,6 +360,23 @@ header .wrap {
   stroke-width: 7;
 }
 
+.links .down {
+  stroke: #c62828;
+  stroke-width: 5;
+  stroke-dasharray: 6 8;
+}
+
+.node.down rect {
+  fill: #fff;
+  stroke: #c62828;
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
+}
+
+.node.down text {
+  fill: #a31515;
+}
+
 .packet {
   fill: #ffc93c;
   stroke: var(--ink);
@@ -413,19 +430,20 @@ header .wrap {
   cursor: default;
 }
 
-.panel .btns {
-  margin-top: 20px;
-}
-
 .panel .btn {
-  flex: 1;
-  padding: 12px;
+  width: 100%;
+  margin: 4px 0 28px;
+  padding: 10px 12px;
 }
 
-@media(hover:hover) {
-  .panel .btn:not(.main):hover {
-    background: var(--bg);
-  }
+.watch span {
+  width: 108px;
+}
+
+.watch button {
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--purple);
 }
 
 .log {
@@ -655,9 +673,12 @@ dialog[open] {
   .trace {
     padding: 20px 16px;
   }
-  .panel .btn {
-    padding: 12px 4px;
-    font-size: 16px;
+  .watch {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .watch span {
+    width: 100%;
   }
   .photos {
     grid-template-columns: 1fr 1fr;
@@ -678,6 +699,17 @@ dialog[open] {
   }
   .mail::before {
     display: none;
+  }
+}
+
+/* On phones, keep the diagram in view while the buttons below it are used */
+@media(max-width:520px) and (min-height:600px) {
+  .trace figure {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 0;
+    background: #efe8f6;
   }
 }
 

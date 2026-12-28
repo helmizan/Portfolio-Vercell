@@ -49,7 +49,9 @@
 </div></section>
 <section><div class="wrap">
 <div class="split"><h2>Network management lab</h2>
-<p>I led a team of 5 to build and monitor a small network on physical Cisco equipment. We set up VLANs with inter-VLAN routing, wrote ACLs, did the cabling, and used PRTG with SNMP to watch bandwidth and device status. A Python script behind a custom PRTG sensor logs in to the router and switches over SSH and reports when a configuration changes.</p></div>
+<div class="text"><p>I led a team of 5 to build and monitor a small network on physical Cisco equipment. We set up VLANs with inter-VLAN routing, wrote ACLs and did the cabling.</p>
+<p>We monitored it in PRTG over SNMP, following FCAPS: fault, configuration, accounting, performance and security. PRTG showed us when a cable was unplugged or a device went offline, and tracked uptime, CPU load, memory, disk and traffic.</p>
+<p>For configuration, a Python script behind a custom PRTG sensor logs in to the router and switches over SSH and reports any change.</p></div></div>
 <div class="trace">
 <figure><svg viewBox="0 0 480 372" role="img" aria-label="A router connects to a distribution switch. The PRTG laptop and switches SW10 and SW20 connect to the distribution switch. PC1 and PC2 are on SW10 in VLAN 10, PC3 and PC4 on SW20 in VLAN 20.">
 <g class="links">
@@ -77,7 +79,11 @@
 <h3>Follow a packet</h3>
 <div class="pick" role="group" aria-label="From"><span>From</span><button type="button" data-from="pc1">PC1</button><button type="button" data-from="pc2">PC2</button><button type="button" data-from="pc3">PC3</button><button type="button" data-from="pc4">PC4</button></div>
 <div class="pick" role="group" aria-label="To"><span>To</span><button type="button" data-to="pc1">PC1</button><button type="button" data-to="pc2">PC2</button><button type="button" data-to="pc3">PC3</button><button type="button" data-to="pc4">PC4</button></div>
-<div class="btns"><button class="btn main" id="trace" type="button">Send packet</button><button class="btn" id="check" type="button">Run config check</button></div>
+<button class="btn main" id="trace" type="button">Send packet</button>
+<h3>Monitor it with PRTG</h3>
+<div class="pick watch" role="group" aria-label="Fault"><span>Fault</span><button type="button" id="cable">Unplug a cable</button><button type="button" id="offline">Turn off PC2</button></div>
+<div class="pick watch" role="group" aria-label="Performance"><span>Performance</span><button type="button" id="health">Check PC health</button></div>
+<div class="pick watch" role="group" aria-label="Configuration"><span>Configuration</span><button type="button" id="check">Check for changes</button></div>
 <ol class="log" aria-live="polite"></ol>
 </div>
 </div>
@@ -88,7 +94,7 @@
 </div>
 <div class="duo">
 <figure><img loading="lazy" src="/img/prtg-config-1200.webp" srcset="/img/prtg-config-600.webp 600w, /img/prtg-config-1200.webp 1200w" sizes="(max-width:820px) 100vw, 590px" width="1200" height="900" alt="PRTG custom sensor reading: no changes detected on 4 devices"><figcaption>The configuration sensor after checking 4 devices, with no changes found</figcaption></figure>
-<figure><img loading="lazy" src="/img/prtg-tree-1200.webp" srcset="/img/prtg-tree-600.webp 600w, /img/prtg-tree-1200.webp 1200w" sizes="(max-width:820px) 100vw, 590px" width="1200" height="900" alt="PRTG device tree listing Switch 10 with VLAN 10 and Switch 20 with VLAN 20, each with rows of sensors"><figcaption>PRTG sensors for the PCs in each VLAN. The red ones on VLAN 20 were in alarm at the time</figcaption></figure>
+<figure><img loading="lazy" src="/img/prtg-tree-1200.webp" srcset="/img/prtg-tree-600.webp 600w, /img/prtg-tree-1200.webp 1200w" sizes="(max-width:820px) 100vw, 590px" width="1200" height="900" alt="PRTG device tree listing Switch 10 with VLAN 10 and Switch 20 with VLAN 20, each with rows of sensors"><figcaption>PRTG sensors for ping, uptime, CPU, memory and traffic on the PCs in each VLAN. The red ones on VLAN 20 were in alarm at the time</figcaption></figure>
 </div>
 </div></section>
 <section><div class="wrap">

@@ -60,7 +60,7 @@ function drawPicks() {
 
 function clearTrace() {
   run++;
-  $$('.trace .on').forEach((el) => el.classList.remove('on'));
+  $$('.trace .on, .trace .down').forEach((el) => el.classList.remove('on', 'down'));
   packet.getAnimations().forEach((a) => a.cancel());
   log.replaceChildren();
   return run;
@@ -113,24 +113,81 @@ async function tracePacket() {
   }
 }
 
+// Sends a check from the PRTG laptop along a path. Returns false if a newer run has started.
+async function poll(path, id) {
+  let at = 'prtg';
+  for (const next of path) {
+    await travel(at, next);
+    if (id !== run) return false;
+    at = next;
+  }
+  return true;
+}
+
+async function pause(id, ms = 250) {
+  if (!still.matches) await wait(ms);
+  return id === run;
+}
+
+const routeTo = (pc) => ['dist', switchOf(pc), pc];
+
+function markDown(...els) {
+  els.forEach((el) => {
+    el.classList.remove('on');
+    el.classList.add('down');
+  });
+}
+
 async function configCheck() {
   const id = clearTrace();
   node('prtg').classList.add('on');
   say('A custom PRTG sensor starts the Python script on the laptop.');
   for (const path of [['dist'], ['dist', 'router'], ['dist', 'sw10'], ['dist', 'sw20']]) {
+    if (!await poll(path, id)) return;
     const device = path.at(-1);
-    let at = 'prtg';
-    for (const next of path) {
-      await travel(at, next);
-      if (id !== run) return;
-      at = next;
-    }
     node(device).classList.add('on');
     say(`${NAMES[device]}: log in over SSH and read the configuration.`);
-    if (!still.matches) await wait(250);
-    if (id !== run) return;
+    if (!await pause(id)) return;
   }
   say('PRTG shows whether anything has changed.');
+}
+
+async function healthCheck() {
+  const id = clearTrace();
+  node('prtg').classList.add('on');
+  say('PRTG asks each PC for its status over SNMP.');
+  for (const pc of ['pc1', 'pc2', 'pc3', 'pc4']) {
+    if (!await poll(routeTo(pc), id)) return;
+    node(pc).classList.add('on');
+    say(pc === 'pc1' ? 'PC1 replies with its uptime, CPU load, memory, disk and traffic.' : `${pc.toUpperCase()} replies with the same.`);
+    if (!await pause(id)) return;
+  }
+  say('A PC that is overloaded or running out of space shows up here.');
+}
+
+async function cableFault() {
+  const id = clearTrace();
+  node('prtg').classList.add('on');
+  markDown($('[data-link="dist-sw20"]'));
+  say('The cable between the distribution switch and SW20 is unplugged.');
+  if (!await pause(id, 700) || !await poll(['dist'], id)) return;
+  markDown(node('sw20'), node('pc3'), node('pc4'));
+  say('PRTG gets no answer from anything past that cable, so those sensors turn red.');
+  if (!await pause(id, 500) || !await poll(routeTo('pc1'), id)) return;
+  node('pc1').classList.add('on');
+  say('PC1 still answers. Only the VLAN 20 side is down, which points to the link to SW20.');
+}
+
+async function deviceOffline() {
+  const id = clearTrace();
+  node('prtg').classList.add('on');
+  markDown(node('pc2'));
+  say('PC2 is turned off.');
+  if (!await pause(id, 700) || !await poll(['dist', 'sw10'], id)) return;
+  say('PRTG gets no answer from PC2, so its sensors turn red.');
+  if (!await pause(id, 500) || !await poll(routeTo('pc1'), id)) return;
+  node('pc1').classList.add('on');
+  say('PC1 is on the same switch and still answers, so the problem is PC2 and not the network.');
 }
 
 $('.panel').hidden = false;
@@ -146,6 +203,9 @@ $$('[data-to]').forEach((b) => b.addEventListener('click', () => {
   tracePacket();
 }));
 $('#trace').addEventListener('click', tracePacket);
+$('#cable').addEventListener('click', cableFault);
+$('#offline').addEventListener('click', deviceOffline);
+$('#health').addEventListener('click', healthCheck);
 $('#check').addEventListener('click', configCheck);
 drawPicks();
 
