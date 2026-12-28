@@ -96,7 +96,7 @@ async function tracePacket() {
       [to, `${a.toUpperCase()} passes it straight to ${B}. Both are in ${vlanOf(from)}, so it never reaches the router.`]]
     : [[a, `${A} is in ${vlanOf(from)} and ${B} is in ${vlanOf(to)}, so the packet has to go through the router.`],
       ['dist', `${a.toUpperCase()} passes it up to the distribution switch.`],
-      ['router', `The router moves it from ${vlanOf(from)} to ${vlanOf(to)}.`],
+      ['router', `The trunk link carries it to the router, which moves it from ${vlanOf(from)} to ${vlanOf(to)}. This is router-on-a-stick.`],
       ['dist', `It goes back down through the distribution switch to ${b.toUpperCase()}.`],
       [b, ''],
       [to, `${b.toUpperCase()} delivers it to ${B}.`]];
@@ -149,7 +149,27 @@ async function configCheck() {
     say(`${NAMES[device]}: log in over SSH and read the configuration.`);
     if (!await pause(id)) return;
   }
-  say('PRTG shows whether anything has changed.');
+  say('Any change shows up in PRTG and is saved on the PRTG server, which is the laptop.');
+}
+
+async function loginRefused() {
+  const id = clearTrace();
+  node('pc1').classList.add('on');
+  say('Someone on PC1 tries to log in to SW10 and the router.');
+  await travel('pc1', 'sw10');
+  if (id !== run) return;
+  node('sw10').classList.add('on');
+  say('SW10 asks for a password and keeps them out.');
+  if (!await pause(id, 500)) return;
+  await travel('sw10', 'dist');
+  if (id !== run) return;
+  await travel('dist', 'router');
+  if (id !== run) return;
+  node('router').classList.add('on');
+  say('The router does the same.');
+  if (!await pause(id, 500)) return;
+  node('prtg').classList.add('on');
+  say('In PRTG, other users have their own accounts without admin rights.');
 }
 
 async function healthCheck() {
@@ -207,6 +227,7 @@ $('#cable').addEventListener('click', cableFault);
 $('#offline').addEventListener('click', deviceOffline);
 $('#health').addEventListener('click', healthCheck);
 $('#check').addEventListener('click', configCheck);
+$('#login').addEventListener('click', loginRefused);
 drawPicks();
 
 // Play once when the topology first comes into view.

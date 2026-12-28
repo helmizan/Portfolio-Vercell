@@ -49,9 +49,9 @@
 </div></section>
 <section><div class="wrap">
 <div class="split"><h2>Network management lab</h2>
-<div class="text"><p>I led a team of 5 to build and monitor a small network on physical Cisco equipment. We set up VLANs with inter-VLAN routing, wrote ACLs and did the cabling.</p>
-<p>We monitored it in PRTG over SNMP, following FCAPS: fault, configuration, accounting, performance and security. PRTG showed us when a cable was unplugged or a device went offline, and tracked uptime, CPU load, memory, disk and traffic.</p>
-<p>For configuration, a Python script behind a custom PRTG sensor logs in to the router and switches over SSH and reports any change.</p></div></div>
+<div class="text"><p>I led a team of 5 to build and monitor a small network on physical Cisco equipment. We set up VLANs with router-on-a-stick routing between them, wrote ACLs and did the cabling.</p>
+<p>We monitored it in PRTG over SNMP, working through FCAPS. For faults, PRTG showed us when a cable was unplugged or a device went offline. For performance, it tracked uptime, CPU load, memory, disk and traffic.</p>
+<p>For configuration, a Python script behind a custom PRTG sensor logs in to the router and switches over SSH, reports any change and saves it on the PRTG server. For security, we set passwords on the router and switches, and other PRTG users got accounts without admin rights.</p></div></div>
 <div class="trace">
 <figure><svg viewBox="0 0 480 372" role="img" aria-label="A router connects to a distribution switch. The PRTG laptop and switches SW10 and SW20 connect to the distribution switch. PC1 and PC2 are on SW10 in VLAN 10, PC3 and PC4 on SW20 in VLAN 20.">
 <g class="links">
@@ -84,6 +84,7 @@
 <div class="pick watch" role="group" aria-label="Fault"><span>Fault</span><button type="button" id="cable">Unplug a cable</button><button type="button" id="offline">Turn off PC2</button></div>
 <div class="pick watch" role="group" aria-label="Performance"><span>Performance</span><button type="button" id="health">Check PC health</button></div>
 <div class="pick watch" role="group" aria-label="Configuration"><span>Configuration</span><button type="button" id="check">Check for changes</button></div>
+<div class="pick watch" role="group" aria-label="Security"><span>Security</span><button type="button" id="login">Log in without a password</button></div>
 <ol class="log" aria-live="polite"></ol>
 </div>
 </div>
