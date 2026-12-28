@@ -5,8 +5,8 @@ import sharp from 'sharp';
 // Photo in images/ (without .jpg): the widths to make, in pixels.
 const IMAGES = {
   sensor: [750],
-  dashboard: [800, 1600],
-  history: [800, 1600],
+  dashboard: [800, 1190],
+  history: [800, 1190],
   'rack-laptop': [600, 1060],
   rack: [400, 700],
   'racks-wide': [400, 700],
