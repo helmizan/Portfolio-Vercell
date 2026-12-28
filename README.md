@@ -7,6 +7,7 @@ A single static page, built with a small Node script and hosted on Vercel.
 ## Editing
 
 - Text: edit `index.html`.
+- Colours, sizes and spacing: edit `style.css`.
 - Photos: replace a file in `images/` with a new one of the same name and shape.
 
 Vercel rebuilds the site after every commit to `main`.

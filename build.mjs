@@ -1,4 +1,4 @@
-// Builds the site into dist/: copies the page, bundles fonts, resizes photos to WebP.
+// Builds the site into dist/: copies the page and styles, bundles fonts, resizes photos to WebP.
 import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
@@ -24,6 +24,7 @@ for (const [name, widths] of Object.entries(IMAGES)) {
   if (name === 'dashboard') await sharp(input).resize(1200, 630, { position: 'top' }).jpeg({ quality: 82 }).toFile('dist/img/share.jpg');
 }
 const F = 'node_modules/@fontsource';
+await copyFile('style.css', 'dist/style.css');
 await copyFile(`${F}-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2`, 'dist/fonts/instrument-sans.woff2');
 await copyFile(`${F}/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2`, 'dist/fonts/plex-mono.woff2');
 // The live address is only known at build time; link previews need a full URL.
